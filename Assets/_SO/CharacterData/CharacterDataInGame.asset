@@ -21,7 +21,7 @@ MonoBehaviour:
       Prefab: {fileID: 7463407916452790903, guid: 2e1b7549d4a3db04ea1a851c6694ae3a, type: 3}
       Description: 
     BaseStat:
-      MaxHP: 1000
+      MaxHP: 20
       Damage: 0
       cooldownTime: 0
       Speed: 10
@@ -33,7 +33,7 @@ MonoBehaviour:
       Speed: 0
       Luck: 0
     TotalStat:
-      MaxHP: 1000
+      MaxHP: 20
       Damage: 0
       cooldownTime: 0
       Speed: 10

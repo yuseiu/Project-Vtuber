@@ -5,83 +5,164 @@ using UnityEngine;
 [System.Serializable]
 public class ListUpgrade
 {
-    public List<PackUpgrade> statUpgrades;  // danh sách theo StatType
-    public List<PackUpgrade> skillUpgrades; // danh sách skill bình thường
+    public PackStatUpgrade statUpgrades;
+    public PackSkillUpgrade skillUpgrades;
 
     // -----------------------------
-    // Random Stat Upgrade theo StatType + Rarity
+    // Random Stat Upgrade
     // -----------------------------
-    public UpgradeSO GetRandomStatUpgradeByRarity()
+    public StatsUpgrade GetRandomStatUpgradeByRarity()
     {
-        if (statUpgrades == null || statUpgrades.Count == 0)
+        if (statUpgrades == null || statUpgrades.packUpgrade == null || statUpgrades.packUpgrade.Count == 0)
         {
-            Debug.LogWarning("⚠️ Chưa có StatUpgrade nào!");
+            Debug.LogWarning("⚠️ Không có StatUpgrade nào!");
             return null;
         }
 
-        // 1️⃣ Random StatType
-        StatType statType = (StatType)Random.Range(0, System.Enum.GetValues(typeof(StatType)).Length);
+        // Random statType
+        StatType chosenType = (StatType)Random.Range(0, System.Enum.GetValues(typeof(StatType)).Length);
 
-        //// 2️⃣ Lấy PackUpgrade tương ứng
-        //var pack = statUpgrades.FirstOrDefault(p => p.upgradeName == statType);
-        //if (pack == null || pack.packUpgrade == null || pack.packUpgrade.Count == 0)
-        //{
-        //    Debug.LogWarning($"⚠️ Không tìm thấy PackUpgrade cho StatType {statType}");
-        //    return null;
-        //}
-        var pack = statUpgrades[Random.Range(0, statUpgrades.Count)];
-
-        if (pack.packUpgrade == null || pack.packUpgrade.Count == 0)
+        // Lấy danh sách SO có statType tương ứng
+        var matchingSO = statUpgrades.packUpgrade.Where(s => s.statType == chosenType).ToList();
+        if (matchingSO.Count == 0)
         {
-            Debug.LogWarning($"⚠️ PackUpgrade '{pack.upgradeName}' rỗng!");
+            //Debug.LogWarning($"⚠️ Không có StatsUpgradeSO cho StatType = {chosenType}");
             return null;
         }
 
-        // 3️⃣ Random Rarity
+        // Random rarity
         Rarity rarity = GetRandomRarity();
-        var filtered = pack.packUpgrade.Where(u => u.rarity == rarity).ToList();
 
-        // Fallback về Common nếu không có
-        if (filtered.Count == 0)
+        // Tìm tất cả SO có rarity phù hợp
+        var candidates = new List<(StatsUpgradeSO so, RarityAttributes attr)>();
+
+        foreach (var so in matchingSO)
         {
-            Debug.LogWarning($"⚠️ Trong Pack {statType} không có UpgradeSO với rarity {rarity}. Trả về null.");
-            return null;
+            foreach (var attr in so.rarityAttributes)
+            {
+                if (attr.rarity == rarity)
+                {
+                    candidates.Add((so, attr));
+                }
+            }
         }
 
-        if (filtered.Count > 0)
+        // Fallback Common
+        if (candidates.Count == 0)
         {
-            int index = Random.Range(0, filtered.Count);
-            return filtered[index];
+            foreach (var so in matchingSO)
+            {
+                foreach (var attr in so.rarityAttributes)
+                {
+                    if (attr.rarity == Rarity.Common)
+                    {
+                        candidates.Add((so, attr));
+                    }
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                Debug.LogWarning($"⚠️ Không có rarity {rarity} hoặc Common cho StatType {chosenType}");
+                return null;
+            }
+        }
+
+        // Random chọn 1 pair
+        var chosenPair = candidates[Random.Range(0, candidates.Count)];
+
+        // Tạo StatsUpgrade runtime
+        StatsUpgrade runtimeUpgrade = new StatsUpgrade
+        {
+            upgradeName = chosenPair.so.upgradeName,
+            statType = chosenPair.so.statType,
+            icon = chosenPair.so.icon,
+            functionModify = chosenPair.so.functionModify,
+            rarityAttributes = chosenPair.attr
+        };
+
+        return runtimeUpgrade;
+    }
+    public SkillUpgradeRuntime GetRandomSkillUpgrade()
+    {
+        if (skillUpgrades == null || skillUpgrades.packUpgrade.Count == 0)
+            return null;
+
+        SkillUpgradeSO so =
+            skillUpgrades.packUpgrade[Random.Range(0, skillUpgrades.packUpgrade.Count)];
+
+        SkillData skillData = so.skillData;
+
+        bool hasSkill = SkillManager.Instance.skillSlots
+            .Exists(s => s.runtime != null && s.runtime.baseData == skillData);
+
+        // ------------------------
+        // FIRST TIME: nhận skill
+        // ------------------------
+        if (!hasSkill)
+        {
+            return new SkillUpgradeRuntime
+            {
+                skillData = skillData,
+                isNewSkill = true
+            };
+        }
+
+        // ------------------------
+        // ALREADY OWNED
+        // ------------------------
+        SkillUpgradeType type =
+            (SkillUpgradeType)Random.Range(
+                0,
+                System.Enum.GetValues(typeof(SkillUpgradeType)).Length
+            );
+
+        // ========================
+        // LEVEL UP
+        // ========================
+        if (type == SkillUpgradeType.LevelUp)
+        {
+            // 🔴 CHECK MAX LEVEL Ở ĐÂY
+            SkillSlot slot = SkillManager.Instance.skillSlots
+                .Find(s => s.runtime != null && s.runtime.baseData == skillData);
+
+            if (slot != null &&
+                slot.runtime.level >= skillData.skillStatsLevel.ListSkillLevel.Count + 1)
+            {
+                // ❌ đã max level → không cho random LevelUp
+                return null;
+            }
+
+            return new SkillUpgradeRuntime
+            {
+                skillData = skillData,
+                upgradeType = SkillUpgradeType.LevelUp,
+                isNewSkill = false
+            };
+        }
+
+        // ========================
+        // STAT SKILL
+        // ========================
+        if (so.skillType == SkillType.Projectile && so.ProjectileUpgrade.Count > 0)
+        {
+            ProjectileUpgrade proj =
+                so.ProjectileUpgrade[Random.Range(0, so.ProjectileUpgrade.Count)];
+
+            return new SkillUpgradeRuntime
+            {
+                skillData = skillData,
+                upgradeType = SkillUpgradeType.StatSkillType,
+                projectileStat = proj.projectile,
+                value = proj.value,
+                isNewSkill = false
+            };
         }
 
         return null;
     }
 
-    // -----------------------------
-    // Random Skill Upgrade bình thường
-    // -----------------------------
-    public UpgradeSO GetRandomSkillUpgrade()
-    {
-        if (skillUpgrades == null || skillUpgrades.Count == 0)
-        {
-            Debug.LogWarning("⚠️ Chưa có SkillUpgrade nào!");
-            return null;
-        }
 
-        // Random 1 PackUpgrade
-        int packIndex = Random.Range(0, skillUpgrades.Count);
-        var pack = skillUpgrades[packIndex];
-
-        if (pack.packUpgrade == null || pack.packUpgrade.Count == 0)
-            return null;
-
-        int index = Random.Range(0, pack.packUpgrade.Count);
-        return pack.packUpgrade[index];
-    }
-
-    // -----------------------------
-    // Random Rarity
-    // -----------------------------
     private Rarity GetRandomRarity()
     {
         float roll = Random.value;

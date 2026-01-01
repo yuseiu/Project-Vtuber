@@ -145,6 +145,7 @@ public class PlayerStat : MonoBehaviour
     {
         level++;
         maxExp += maxExp * expGrowthRate;
+        //expBarUI.UpdateExpBar(level, currentExp, maxExp);
         UpgradeManager.Instance.ShowUpgrade();
         Debug.Log($"🎉 Lên cấp {level}! Max Exp mới: {maxExp}");
 
@@ -154,7 +155,7 @@ public class PlayerStat : MonoBehaviour
     }
     public float GetCooldownMultiplier()
     {
-        return Mathf.Clamp01(1f - PlayerStats.cooldownTime / 100f);
+        return Mathf.Clamp01(1f - TotalStats.CooldownReduction / 100f);
     }
 }
 

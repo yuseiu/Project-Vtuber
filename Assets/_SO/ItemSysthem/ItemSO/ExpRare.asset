@@ -17,11 +17,11 @@ MonoBehaviour:
   tag: 2
   rarity: 3
   Description: 
-  effectType: 0
+  effectType: 3
   modifyStatsPlayerInput:
     StatName: 0
     Value: 0
   healingPlayerInput:
     Value: 0
   addExp:
-    Value: 0
+    Value: 60

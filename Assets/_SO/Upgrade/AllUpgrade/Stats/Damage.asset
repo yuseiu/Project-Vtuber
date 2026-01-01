@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20eb1bfad16494941bb396fddfc8cc34, type: 3}
+  m_Name: Damage
+  m_EditorClassIdentifier: 
+  upgradeName: Damage
+  icon: {fileID: 21300000, guid: 7b398a4dc729efa41b27618d5b388665, type: 3}
+  statType: 1
+  functionModify: 1
+  rarityAttributes:
+  - rarity: 1
+    value: 10
+    description: Increase Damage by 10
+  - rarity: 2
+    value: 20
+    description: Increase Damage by 20
+  - rarity: 3
+    value: 30
+    description: Increase Damage by 30
+  - rarity: 4
+    value: 40
+    description: Increase Damage by 40
+  - rarity: 5
+    value: 50
+    description: Increase Damage by 50
+  - rarity: 6
+    value: 60
+    description: Increase HP by 60

@@ -64,7 +64,7 @@ public class EnemyController : MonoBehaviour
     private void Attack()
     {
         animator.SetTrigger("Attack");
-        playerHealth.TakeDamage(2);
+        playerHealth.TakeDamage(enemyStats.enemyStat.Dame);
     }
 
     public void ResetController()

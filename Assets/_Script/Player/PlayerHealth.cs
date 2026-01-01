@@ -90,6 +90,10 @@ public class PlayerHealth : MonoBehaviour
     {
         IsDeath = true;
         Debug.Log("Player died!");
-        Destroy(gameObject);
+        if (transform.parent != null)
+            transform.parent.gameObject.SetActive(false);
+        else
+            gameObject.SetActive(false);   // fallback
+
     }
 }

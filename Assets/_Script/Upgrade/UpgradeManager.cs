@@ -35,16 +35,16 @@ public class UpgradeManager : MonoBehaviour
 
     public void ShowUpgrade()
     {
-        if (!hasClearedButtons)
-        {
-            foreach (Transform child in upgradeContainer)
-            {
-                Destroy(child.gameObject);
-            }
-            hasClearedButtons = true;
+        if (!hasClearedButtons) 
+        { 
+            foreach (Transform child in upgradeContainer) 
+            { 
+                Destroy(child.gameObject); 
+            } 
+            hasClearedButtons = true; 
         }
-
         upgradePanel.SetActive(true);
+        Time.timeScale = 0f;
 
         while (currentButtons.Count < numberOfChoices)
         {
@@ -54,46 +54,131 @@ public class UpgradeManager : MonoBehaviour
 
         var upgradesToShow = GetRandomUpgrades(numberOfChoices);
 
-        for (int i = 0; i < upgradesToShow.Count; i++)
+        for (int i = 0; i < currentButtons.Count; i++)
         {
-            currentButtons[i].SetData(upgradesToShow[i], this);
+            if (i >= upgradesToShow.Count)
+            {
+                currentButtons[i].ResetButton();
+                continue;
+            }
+
+            UpgradeChoice choice = upgradesToShow[i];
+
+            if (choice.tag == UpgradeTag.Stats)
+            {
+                currentButtons[i].SetStatData(choice.statUpgrade);
+            }
+            else
+            {
+                currentButtons[i].SetSkillData(choice.skillUpgrade);
+            }
         }
     }
 
     public void HideUpgrade()
     {
         upgradePanel.SetActive(false);
+        // 🔥 Resume game
+        Time.timeScale = 1f;
     }
 
-    public void OnUpgradeSelected(UpgradeSO chosenUpgrade)
+    public void OnUpgradeSelected(StatsUpgrade chosenUpgrade)
     {
         Debug.Log($"Player chose upgrade: {chosenUpgrade.upgradeName}");
         HideUpgrade();
     }
 
-    /// <summary>
-    /// Random ra danh sách UpgradeSO (tự chọn giữa Stats hoặc Skills)
-    /// </summary>
-    private List<UpgradeSO> GetRandomUpgrades(int numberOfChoices)
+    private UpgradeTag GetRandomUpgradeTag()
     {
-        List<UpgradeSO> result = new List<UpgradeSO>();
+        // ví dụ: 60% stat – 40% skill
+        return Random.value < 0.6f ? UpgradeTag.Stats : UpgradeTag.Skills;
+    }
 
-        for (int i = 0; i < numberOfChoices; i++)
+    private List<UpgradeChoice> GetRandomUpgrades(int numberOfChoices)
+    {
+        List<UpgradeChoice> result = new List<UpgradeChoice>();
+
+        HashSet<Rarity> usedStatRarities = new HashSet<Rarity>();
+
+        // Track skill upgrade đã xuất hiện
+        HashSet<string> usedSkillKeys = new HashSet<string>();
+
+        int safety = 0;
+
+        while (result.Count < numberOfChoices && safety < 50)
         {
-            UpgradeTag tag = (Random.value < 0.5f) ? UpgradeTag.Stats : UpgradeTag.Skills;
-            UpgradeSO chosen = null;
+            safety++;
 
-            if (tag == UpgradeTag.Stats)
+            UpgradeTag tag = GetRandomUpgradeTag();
+
+            // =====================
+            // STAT UPGRADE
+            // =====================
+            if (tag == UpgradeTag.Stats && upgradeLists.statUpgrades != null)
             {
-                chosen = upgradeLists.GetRandomStatUpgradeByRarity();
+                StatsUpgrade stat = upgradeLists.GetRandomStatUpgradeByRarity();
+                if (stat == null) continue;
+
+                Rarity rarity = stat.rarityAttributes.rarity;
+
+                // ❌ trùng rarity → bỏ
+                if (usedStatRarities.Contains(rarity))
+                    continue;
+
+                usedStatRarities.Add(rarity);
+
+                result.Add(new UpgradeChoice
+                {
+                    tag = UpgradeTag.Stats,
+                    statUpgrade = stat
+                });
             }
-            else if (tag == UpgradeTag.Skills)
+            // =====================
+            // SKILL UPGRADE
+            // =====================
+            else if(tag == UpgradeTag.Skills && upgradeLists.skillUpgrades != null)
             {
-                chosen = upgradeLists.GetRandomSkillUpgrade(); // useRarity = false
+                SkillUpgradeRuntime skill = upgradeLists.GetRandomSkillUpgrade();
+                if (skill == null) continue;
+
+                string skillKey = GetSkillUpgradeKey(skill);
+
+                // ❌ upgrade skill đã xuất hiện
+                if (usedSkillKeys.Contains(skillKey))
+                    continue;
+
+                usedSkillKeys.Add(skillKey);
+
+                result.Add(new UpgradeChoice
+                {
+                    tag = UpgradeTag.Skills,
+                    skillUpgrade = skill
+                });
             }
-            result.Add(chosen);
         }
 
         return result;
     }
+
+    private string GetSkillUpgradeKey(SkillUpgradeRuntime skill)
+    {
+        if (skill.isNewSkill)
+            return $"{skill.skillData.skillName}_NEW";
+
+        if (skill.upgradeType == SkillUpgradeType.LevelUp)
+            return $"{skill.skillData.skillName}_LEVEL";
+
+        return $"{skill.skillData.skillName}_STAT_{skill.projectileStat}";
+    }
+
 }
+
+[System.Serializable]
+public class UpgradeChoice
+{
+    public UpgradeTag tag;
+
+    public StatsUpgrade statUpgrade;
+    public SkillUpgradeRuntime skillUpgrade;
+}
+

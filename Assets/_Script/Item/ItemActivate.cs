@@ -6,6 +6,11 @@ using static UnityEngine.Rendering.DebugUI;
 public class ItemActivate : MonoBehaviour
 {
     public ItemData itemData;
+    public float testvalue;
+    private void Start()
+    {
+        testvalue = itemData.addExp.Value;
+    }
     public void EffectActivate()
     {
         StatType statName;
