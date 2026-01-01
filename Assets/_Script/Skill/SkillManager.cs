@@ -6,6 +6,7 @@ public class SkillManager : MonoBehaviour
     public static SkillManager Instance { get; private set; }
     [Header("Skills")]
     public List<SkillSlot> skillSlots = new List<SkillSlot>();
+    public int slotCount = 2;   // Số lượng slot muốn có
 
     [Header("References")]
     public Transform arrowAimDirection; // hướng cast, thường là arrow xoay quanh player
@@ -25,6 +26,8 @@ public class SkillManager : MonoBehaviour
         //}
 
         Instance = this;
+        SyncSlots();
+        InitializePresetSkills();   
     }
 
     void Update()
@@ -39,15 +42,35 @@ public class SkillManager : MonoBehaviour
         }
 
         // Auto attack nếu có enemy trong range => nhưng vẫn dùng arrowAimDirection
-        if (skillSlots.Count > 0 && skillSlots[0].IsReady && EnemyInRange())
+        if (EnemyInRange())
         {
-            skillSlots[0].Activate(Caster, aimDirection);
+            foreach (var slot in skillSlots)
+            {
+                if (slot.HasSkill && slot.IsReady)
+                {
+                    slot.Activate(Caster, aimDirection);
+                }
+            }
         }
+
 
         // TEST bằng phím nếu muốn
         if (Input.GetKeyDown(KeyCode.Alpha1) && skillSlots.Count > 0)
         {
             skillSlots[0].Activate(Caster, aimDirection);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2) && skillSlots.Count > 0)
+        {
+            skillSlots[0].LevelUp();
+        }
+    }
+    public void SyncSlots()
+    {
+        int target = skillSlots.Count + slotCount;
+
+        while (skillSlots.Count < target)
+        {
+            skillSlots.Add(new SkillSlot());
         }
     }
 
@@ -64,12 +87,38 @@ public class SkillManager : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(transform.position, boxSize);
     }
+    private void InitializePresetSkills()
+    {
+        foreach (var slot in skillSlots)
+        {
+            if (slot.presetSkill != null)
+            {
+                slot.SetSkill(slot.presetSkill);
+                Debug.Log($"[SkillManager] Load preset skill: {slot.presetSkill.skillName}");
+            }
+        }
+    }
 
     // Gán kỹ năng vào slot
-    public void EquipSkill(SkillData newSkill, int slotIndex)
+    public void EquipSkill(SkillData newSkill)
     {
-        if (slotIndex < 0 || slotIndex >= skillSlots.Count) return;
+        if (newSkill == null)
+        {
+            Debug.LogWarning("[SkillManager] Skill null, không thể equip!");
+            return;
+        }
 
-        skillSlots[slotIndex].skillData = newSkill;
+        for (int i = 0; i < skillSlots.Count; i++)
+        {
+            if (skillSlots[i].runtime.baseData == null)
+            {
+                skillSlots[i].SetSkill(newSkill);
+                Debug.Log($"[SkillManager] Trang bị {newSkill.skillName} vào slot {i}");
+                return;
+            }
+        }
+
+        Debug.LogWarning("[SkillManager] Không còn slot trống!");
     }
+
 }

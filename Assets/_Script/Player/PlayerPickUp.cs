@@ -61,16 +61,16 @@ public class PlayerPickUp : MonoBehaviour
         Vector2 boxSize = new Vector2(pickupRange * 2f, pickupRange * 1.1f);
         Gizmos.DrawWireCube(transform.position, boxSize);
     }
-    private void OnTriggerEnter2D(Collider2D collision)
-    {
-        if (collision.CompareTag("Item"))
-        {
-            var item = collision.GetComponent<ItemActivate>();
-            if (item != null)
-            {
-                // Có thể sau này cho vào inventory thay vì dùng ngay
-                item.EffectActivate();
-            }
-        }
-    }
+    //private void OnTriggerEnter2D(Collider2D collision)
+    //{
+    //    if (collision.CompareTag("Item"))
+    //    {
+    //        var item = collision.GetComponent<ItemActivate>();
+    //        if (item != null)
+    //        {
+    //            // Có thể sau này cho vào inventory thay vì dùng ngay
+    //            item.EffectActivate();
+    //        }
+    //    }
+    //}
 }

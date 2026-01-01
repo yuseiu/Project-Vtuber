@@ -6,10 +6,36 @@ public class UIStatPlayer : MonoBehaviour
 {
     public static UIStatPlayer Instance { get; private set; }
 
+    [Header("Root Panel")]
     public GameObject panelRoot;
-    [Header("UI Elements")]
+
+    [Header("Avatar")]
     public Image avatarImage;
-    public TMP_Text statText;
+    [Header("VtuberName")]
+    public TMP_Text VtuberName;
+    [Header("MaxHP UI")]
+    public TMP_Text StatMaxHP;
+    public TMP_Text MaxHPBaseValue;
+    public TMP_Text MaxHPBonusValue;
+    public TMP_Text MaxHPTotalValue;
+
+    [Header("Damage UI")]
+    public TMP_Text StatDamage;
+    public TMP_Text DamageBaseValue;
+    public TMP_Text DamageBonusValue;
+    public TMP_Text DamageTotalValue;
+
+    [Header("Speed UI")]
+    public TMP_Text StatSpeed;
+    public TMP_Text SpeedBaseValue;
+    public TMP_Text SpeedBonusValue;
+    public TMP_Text SpeedTotalValue;
+
+    [Header("Luck UI")]
+    public TMP_Text StatLuck;
+    public TMP_Text LuckBaseValue;
+    public TMP_Text LuckBonusValue;
+    public TMP_Text LuckTotalValue;
 
     [Header("Reference")]
     public PlayerStat playerStat;
@@ -24,7 +50,6 @@ public class UIStatPlayer : MonoBehaviour
         if (playerStat == null)
             playerStat = PlayerStat.Instance;
 
-        // Tắt panel UI lúc bắt đầu
         if (panelRoot.activeSelf)
             panelRoot.SetActive(false);
     }
@@ -50,19 +75,40 @@ public class UIStatPlayer : MonoBehaviour
     {
         if (playerStat == null) return;
 
-        // Cập nhật avatar
-        if (avatarImage != null && playerStat.characterInformation != null)
-            avatarImage.sprite = playerStat.characterInformation.Avatar;
-
         CharacterStat baseStat = playerStat.PlayerStats;
         CharacterStat bonus = playerStat.BonusStats;
-        CharacterStat Total = playerStat.TotalStats;
+        CharacterStat total = playerStat.TotalStats;
+
         string green = "#32CD32";
 
-        statText.text =
-            $"MaxHP:   {baseStat.MaxHP}  <color={green}>+ {bonus.MaxHP}</color>  = {Total.MaxHP}\n" +
-            $"Damage:  {baseStat.Damage} <color={green}>+ {bonus.Damage}</color> = {Total.Damage}\n" +
-            $"Speed:   {baseStat.Speed}  <color={green}>+ {bonus.Speed}</color>  = {Total.Speed}\n" +
-            $"Luck:    {baseStat.Luck}   <color={green}>+ {bonus.Luck}</color>   = {Total.Luck}";
+        // Avatar
+        if (avatarImage != null && playerStat.characterInformation != null)
+            avatarImage.sprite = playerStat.characterInformation.Avatar;
+        // VtuberName
+        if (VtuberName != null && playerStat.characterInformation != null)
+            VtuberName.text = playerStat.characterInformation.Name;
+        // ===== Max HP =====
+        StatMaxHP.text = "Max HP:";
+        MaxHPBaseValue.text = baseStat.MaxHP.ToString();
+        MaxHPBonusValue.text = $"<color={green}>+ {bonus.MaxHP}</color>";
+        MaxHPTotalValue.text = $"= {total.MaxHP}";
+
+        // ===== Damage =====
+        StatDamage.text = "Damage:";
+        DamageBaseValue.text = baseStat.Damage.ToString();
+        DamageBonusValue.text = $"<color={green}>+ {bonus.Damage}</color>";
+        DamageTotalValue.text = $"= {total.Damage}";
+
+        // ===== Speed =====
+        StatSpeed.text = "Speed:";
+        SpeedBaseValue.text = baseStat.Speed.ToString();
+        SpeedBonusValue.text = $"<color={green}>+ {bonus.Speed}</color>";
+        SpeedTotalValue.text = $"= {total.Speed}";
+
+        // ===== Luck =====
+        StatLuck.text = "Luck:";
+        LuckBaseValue.text = baseStat.Luck.ToString();
+        LuckBonusValue.text = $"<color={green}>+ {bonus.Luck}</color>";
+        LuckTotalValue.text = $"= {total.Luck}";
     }
 }

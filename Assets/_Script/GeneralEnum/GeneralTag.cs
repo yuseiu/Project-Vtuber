@@ -46,3 +46,14 @@ public enum SkillUpgrade
     None,
     FireBall
 }
+public enum SkillType
+{
+    Projectile,
+    Area,
+    Buff,
+    Summon,
+    Aura,
+    Dash,
+    Shield,
+    Passive
+}

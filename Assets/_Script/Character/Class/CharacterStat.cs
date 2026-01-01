@@ -7,7 +7,7 @@ public class CharacterStat
 {
     public float MaxHP;
     public float Damage;
-    public float cooldownTime = 0f;
+    public float CooldownReduction = 0f;
     public float Speed;
     public float Luck;
 }

@@ -1,8 +1,10 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class SkillUIController : MonoBehaviour
 {
-    public SkillBoxUI[] skillBoxes; // size = 7
+    //public SkillBoxUI[] skillBoxes; // size = 7
+    public GameObject skillBoxUIPrefab;     // prefab SkillBoxUI
+    public Transform skillBoxContainer;     // parent chứa UI
 
     void Start()
     {
@@ -12,19 +14,18 @@ public class SkillUIController : MonoBehaviour
             return;
         }
 
+        // clear UI
+        foreach (Transform child in skillBoxContainer)
+            Destroy(child.gameObject);
+
         var slots = SkillManager.Instance.skillSlots;
 
-        for (int i = 0; i < skillBoxes.Length; i++)
+        // Tạo UI dựa vào số lượng skillSlots
+        for (int i = 0; i < slots.Count; i++)
         {
-            if (i < slots.Count)
-            {
-                skillBoxes[i].SetSlot(slots[i]);
-                skillBoxes[i].gameObject.SetActive(true);
-            }
-            else
-            {
-                skillBoxes[i].gameObject.SetActive(false);
-            }
+            GameObject uiGO = Instantiate(skillBoxUIPrefab, skillBoxContainer);
+            SkillBoxUI box = uiGO.GetComponent<SkillBoxUI>();
+            box.SetSlot(slots[i]);
         }
     }
 }

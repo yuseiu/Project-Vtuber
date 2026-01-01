@@ -22,9 +22,9 @@ AnimationClip:
     curve:
     - time: 0
       value: {fileID: -1140699559, guid: 75f3c6bcedb01fc4285534b0eddd1e43, type: 3}
-    - time: 0.083333336
+    - time: 0.016666668
       value: {fileID: -1470433179, guid: 75f3c6bcedb01fc4285534b0eddd1e43, type: 3}
-    - time: 0.16666667
+    - time: 0.033333335
       value: {fileID: -1951293436, guid: 75f3c6bcedb01fc4285534b0eddd1e43, type: 3}
     attribute: m_Sprite
     path: 
@@ -56,7 +56,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.18333334
+    m_StopTime: 0.050000004
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -75,4 +75,11 @@ AnimationClip:
   m_EulerEditorCurves: []
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
-  m_Events: []
+  m_Events:
+  - time: 0.033333335
+    functionName: TurnOffSkills
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0

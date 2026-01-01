@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using Pathfinding; // Quan trọng: để dùng Seeker, Path
+using System.Collections;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Animator))]
@@ -28,6 +29,11 @@ public class EnemyMovement : MonoBehaviour
     public float nextWaypointDistance = 0.5f;
     public float repeatTimeUpdatePath = 0.8f;
 
+    [Header("Push Back Settings")]
+    [SerializeField] private float pushTime = 0.15f;   // Thời gian bị đẩy
+    [SerializeField] private float pushForce = 4f;     // Lực đẩy (tốc độ đẩy)
+    private float pushCounter = 0f;
+    [SerializeField] public bool isPushed = false;
     void Awake()
     {
         enemyStats = GetComponent<EnemyStats>();
@@ -104,6 +110,24 @@ public class EnemyMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Nếu đang bị push-back → chỉ xử lý push, không di chuyển bình thường
+        if (isPushed)
+        {
+            if (pushCounter > 0)
+            {
+                pushCounter -= Time.deltaTime;
+
+                // Hướng đẩy ngược lại hướng player
+                if (player != null)
+                {
+                    Vector2 pushDir = (transform.position - player.position).normalized;
+                    rb.velocity = pushDir * pushForce;       // đẩy mạnh một lần
+                }
+                return; // ❗ Không chạy code move path nếu đang push
+            }
+        }
+            
+        // ========== CODE DI CHUYỂN BÌNH THƯỜNG BÊN DƯỚI ============
         if (!isMoving || path == null || currentWaypoint >= path.vectorPath.Count)
         {
             rb.velocity = Vector2.zero;
@@ -127,6 +151,11 @@ public class EnemyMovement : MonoBehaviour
             currentWaypoint++;
         }
     }
+    public void ApplyPushBack()
+    {
+        pushCounter = pushTime;
+    }
+
     public void ResetMovement()
     {
         isMoving = true;
@@ -158,5 +187,30 @@ public class EnemyMovement : MonoBehaviour
         if (rb != null)
             rb.velocity = Vector2.zero;
     }
+    //public void DoKnockback(Vector2 direction, float force, float duration)
+    //{
+    //    StopAllCoroutines();         // Ngăn knockback chồng lên nhau
+    //    StartCoroutine(KnockbackRoutine(direction, force, duration));
+    //}
+
+    //private IEnumerator KnockbackRoutine(Vector2 dir, float force, float duration)
+    //{
+    //    isMoving = false;            // Tắt AI di chuyển
+    //    rb.velocity = Vector2.zero;
+
+    //    float timer = duration;
+
+    //    while (timer > 0f)
+    //    {
+    //        timer -= Time.deltaTime;
+
+    //        // Đẩy enemy lùi bằng dịch chuyển tay
+    //        rb.MovePosition(rb.position + dir * force * Time.deltaTime);
+
+    //        yield return null;
+    //    }
+
+    //    ResetMovement();             // Bật lại AI khi knockback xong
+    //}
 
 }

@@ -6,9 +6,14 @@ public class ExpBarUI : MonoBehaviour
 {
     [Header("UI References")]
     public Image fill;
+    //public TextMeshProUGUI LevelPlayer;
     public TextMeshProUGUI percentText;
     public TextMeshProUGUI levelText;
 
+    //public void UpdateLevelText(int level)
+    //{
+    //    LevelPlayer.text = level.ToString();
+    //}
     public void UpdateExpBar(int level,float currentExp, float maxExp)
     {
         float percent = (maxExp > 0f) ? currentExp / maxExp : 0f;

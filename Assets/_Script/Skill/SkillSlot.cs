@@ -3,58 +3,65 @@
 [System.Serializable]
 public class SkillSlot
 {
-    public SkillData skillData;
+    public SkillData presetSkill;   // skill đặt sẵn từ Inspector
+    public SkillRuntimeData runtime;
     private float cooldownTimer;
+
     public bool IsReady => cooldownTimer <= 0f;
     public float RemainingCooldown => Mathf.Max(0f, cooldownTimer);
-    public float RemainingCooldownPercent => skillData != null && skillData.cooldown > 0f
-        ? cooldownTimer / skillData.cooldown
-        : 0f;
 
-    // Gọi trong Update
-    public void TickCooldown(float deltaTime)
+    public float RemainingCooldownPercent =>
+        runtime != null && runtime.runtimeStats.cooldown > 0f
+        ? cooldownTimer / runtime.runtimeStats.cooldown
+        : 0f;
+    public System.Action<SkillSlot> OnSkillChanged;
+    public bool HasSkill => runtime != null && runtime.baseData != null;
+
+    // Gán skill vào slot
+    public void SetSkill(SkillData skillData)
     {
-        if (cooldownTimer > 0f)
-            cooldownTimer -= deltaTime;
+        runtime = new SkillRuntimeData(skillData);
+        OnSkillChanged?.Invoke(this); // 🔥 báo cho UI
     }
 
+    // Lên level skill
+    public void LevelUp()
+    {
+        runtime?.LevelUp();
+        OnSkillChanged?.Invoke(this); // 🔥 báo cho UI
+    }
+
+    // Update cooldown mỗi frame
+    public void TickCooldown(float delta)
+    {
+        if (cooldownTimer > 0)
+            cooldownTimer -= delta;
+    }
+
+    // Reset cooldown theo runtimeStats
     public void ResetCooldown(GameObject caster)
     {
         float multiplier = 1f;
+
         PlayerStat stats = caster.GetComponent<PlayerStat>();
         if (stats != null)
-        {
             multiplier = stats.GetCooldownMultiplier();
-        }
 
-        cooldownTimer = skillData.cooldown * multiplier;
+        cooldownTimer = runtime.runtimeStats.cooldown * multiplier;
     }
 
-
-    // Kích hoạt kỹ năng
-    public void Activate(GameObject caster, Vector2 aimDirection)
+    // Kích hoạt skill
+    public void Activate(GameObject caster, Vector2 aim)
     {
-        if (!IsReady || skillData == null || skillData.PrefabSkillBehaviour == null) return;
+        if (runtime == null || !IsReady)
+            return;
 
-        // Tìm hoặc tạo container để chứa tất cả skill runtime (đặt tên duy nhất nếu chưa có)
-        GameObject container = GameObject.Find("SkillBehaviourContainer");
-        if (container == null)
-        {
-            container = new GameObject("SkillBehaviourContainer");
-        }
+        GameObject behaviorObj = SkillPool.Instance.GetBehavior(runtime.baseData);
+        behaviorObj.SetActive(true);
 
-        // Clone SkillBehaviour, đặt trong container
-        SkillBehaviour behaviour = Object.Instantiate(skillData.PrefabSkillBehaviour, container.transform);
-
-        if (behaviour != null)
-        {
-            behaviour.Activate(skillData, caster, aimDirection);
-
-            // Xoá riêng SkillBehaviour sau x giây
-            Object.Destroy(behaviour.gameObject, 2f);
-        }
+        SkillBehavior sb = behaviorObj.GetComponent<SkillBehavior>();
+        sb.Setup(runtime, caster, aim);
 
         ResetCooldown(caster);
     }
-
 }

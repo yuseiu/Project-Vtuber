@@ -14,12 +14,51 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: FireBall
   icon: {fileID: 1598061846, guid: 75f3c6bcedb01fc4285534b0eddd1e43, type: 3}
-  skillType: 1
-  skillPrefab: {fileID: 1635244354354159486, guid: adf699cf45f5f88449b87ace67cf5cf4, type: 3}
-  PrefabSkillBehaviour: {fileID: 3675099310521288064, guid: f1155d5cf472c894db3178f36dc648b3, type: 3}
-  damage: 10
-  cooldown: 2
-  duration: 0
-  range: 0
-  areaRadius: 0
-  summonLifetime: 0
+  skillType: 0
+  Description: This skill shoots fireballs.
+  projectilePrefab: {fileID: 1635244354354159486, guid: adf699cf45f5f88449b87ace67cf5cf4, type: 3}
+  behaviorPrefab: {fileID: 3593243336450359104, guid: 28b6ff4e73386b44dbb5b6327cef3325, type: 3}
+  spawnOffset: 2
+  skillStats:
+    damage: 0
+    cooldown: 3
+    speed: 10
+    duration: 1.5
+    size: 1
+    push: 0
+  skillProjectileStats:
+    projectileCount: 1
+    spreadAngle: 45
+    shootCircle: 0
+  skillStatsLevel:
+    ListSkillLevel:
+    - damage: 1
+      cooldown: 1
+      speed: 0
+      duration: 0
+      size: 0
+      push: 0
+    - damage: 2
+      cooldown: 0
+      speed: 0
+      duration: 0
+      size: 0
+      push: 0
+    - damage: 3
+      cooldown: 0
+      speed: 0
+      duration: 0
+      size: 0
+      push: 0
+    - damage: 4
+      cooldown: 0
+      speed: 0
+      duration: 0
+      size: 0
+      push: 0
+    - damage: 5
+      cooldown: 0
+      speed: 0
+      duration: 0
+      size: 0
+      push: 0

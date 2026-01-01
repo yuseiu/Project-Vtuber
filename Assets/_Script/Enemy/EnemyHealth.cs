@@ -36,16 +36,6 @@ public class EnemyHealth : MonoBehaviour
             originalColor = spriteRenderer.color;
     }
 
-    private void OnEnable()
-    {
-        ResetState();
-    }
-
-    //private void OnDisable()
-    //{
-    //    DisableState();
-    //}
-
     private void Start()
     {
         if (enemyStats != null && enemyStats.enemyStat != null)
@@ -74,7 +64,7 @@ public class EnemyHealth : MonoBehaviour
     public void TakeDamage(float damage)
     {
         if (IsDead) return;
-
+        enemyMovement.ApplyPushBack();
         CurrentHealth -= damage;
         CurrentHealth = Mathf.Clamp(CurrentHealth, 0, maxHealth);
         enemyHealthBarUI.SetHealth(CurrentHealth);
@@ -124,13 +114,14 @@ public class EnemyHealth : MonoBehaviour
     private IEnumerator ReturnToPoolAfterDelay(float delay)
     {
         yield return new WaitForSeconds(delay);
+        ResetState();
         ObjectPoolManager.Instance.ReturnPool(gameObject);
     }
 
     // ----------------------
     // RESET/TẮT TRẠNG THÁI
     // ----------------------
-    private void ResetState()
+    public void ResetState()
     {
         IsDead = false;
 

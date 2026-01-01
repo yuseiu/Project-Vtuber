@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81880daa466938d40add5daac4ce9e1d, type: 3}
+  m_Name: PackSkillUpgrade
+  m_EditorClassIdentifier: 
+  packUpgrade:
+  - {fileID: 11400000, guid: 3c7c0aa440a93504099a8acb9212d206, type: 2}
